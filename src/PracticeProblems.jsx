@@ -131,6 +131,51 @@ export function TopicWithPractice({ tabs }) {
   )
 }
 
+// Answer key for a topic's activity: one item per round, each hidden until its own button is clicked.
+// items: [{ title, question, answer, steps: [string] }]
+export function ActivityAnswers({ items }) {
+  const [revealed, setRevealed] = useState([])
+  const allShown = revealed.length === items.length
+  const toggleOne = i => setRevealed(r => (r.includes(i) ? r.filter(x => x !== i) : [...r, i]))
+
+  return (
+    <div className="pp-activity">
+      <p className="pp-intro">Answers to every round of the activity. Try the activity first, then check here!</p>
+      <div className="pp-hw-actions">
+        <button className="pp-hw-btn" onClick={() => setRevealed(allShown ? [] : items.map((_, i) => i))}>
+          {allShown ? 'Hide' : 'Show'} All Answers
+        </button>
+      </div>
+      <div className="pp-hw-sheet">
+        <ol className="pp-hw-list">
+          {items.map((item, i) => {
+            const shown = revealed.includes(i)
+            return (
+              <li key={i} className="pp-hw-item">
+                <div className="pp-hw-item-top">
+                  <span className="pp-hw-level">{item.title}</span>
+                  <button className={`pp-hw-reveal ${shown ? 'pp-hw-reveal-on' : ''}`} onClick={() => toggleOne(i)}>
+                    {shown ? '🙈 Hide Answer' : '👁 Show Answer'}
+                  </button>
+                </div>
+                <p className="pp-hw-q">{item.question}</p>
+                {shown && (
+                  <div className="pp-hw-key">
+                    <strong>Answer: {item.answer}</strong>
+                    {item.steps.length > 0 && (
+                      <ul className="pp-ans-steps">{item.steps.map((s, j) => <li key={j}>{s}</li>)}</ul>
+                    )}
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ol>
+      </div>
+    </div>
+  )
+}
+
 // A printable sheet of mixed questions with a hidden answer key. `makeSheet()` returns a fresh list.
 export function HomeworkSheet({ makeSheet, title }) {
   const [sheet, setSheet] = useState(() => makeSheet())

@@ -46,6 +46,27 @@ const MISSING = {
 const isSame = o => Math.abs(o.w / ORIGINAL.w - o.h / ORIGINAL.h) < 0.001
 const fmt = n => (Number.isInteger(n) ? String(n) : String(Math.round(n * 1000) / 1000))
 
+// Answer key for the Answers tab, built from the same round data.
+export const TIGER_ANSWERS = [
+  ...ROUNDS.map((round, i) => ({
+    title: `Example ${i + 1}`,
+    question: `${round.title}: which of ${round.options.map(o => `${o.id} (${o.w} × ${o.h} mm)`).join(', ')} look the same as A (60 × 40 mm)?`,
+    answer: round.options.filter(isSame).map(o => o.id).join(', ').replace(/, ([^,]*)$/, ' and $1'),
+    steps: round.options.map(o =>
+      `${o.id}: ${o.w} ÷ 60 = ${fmt(o.w / 60)}, ${o.h} ÷ 40 = ${fmt(o.h / 40)} → ${isSame(o) ? 'same number, same shape ✓' : 'different numbers, stretched ✗'}`),
+  })),
+  {
+    title: `Example ${ROUNDS.length + 1}`,
+    question: `Picture F must look like A, but its width is ${MISSING.w} mm. What should its height be?`,
+    answer: `${MISSING.answer} mm`,
+    steps: [
+      `Width factor: ${MISSING.w} ÷ 60 = ${fmt(MISSING.w / 60)}.`,
+      `Height: 40 × ${fmt(MISSING.w / 60)} = ${MISSING.answer} mm.`,
+      `85 mm is wrong: adding 45 mm to both sides does not keep the shape.`,
+    ],
+  },
+]
+
 export function TigerPicture({ w, h }) {
   return (
     <svg

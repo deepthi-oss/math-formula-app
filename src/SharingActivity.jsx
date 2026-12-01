@@ -15,6 +15,32 @@ const amt = (round, v) => `${round.pre || ''}${v}${round.suf || ''}`
 const shareA = rd => (rd.total / (rd.m + rd.n)) * rd.m
 const shareB = rd => (rd.total / (rd.m + rd.n)) * rd.n
 
+// Answer key for the Answers tab, built from the same round data.
+export const SHARING_ANSWERS = ROUNDS.map((rd, i) => {
+  const [A, B] = rd.names
+  const groups = rd.m + rd.n
+  const size = rd.total / groups
+  const what = rd.whole || `${rd.total} ${rd.thing}`
+  return {
+    title: `Round ${i + 1}: ${rd.mode === 'deal' ? 'Take turns' : 'Groups method'}`,
+    question: `${A} and ${B} share ${what} in the ratio ${rd.m} : ${rd.n}. How much does each get?`,
+    answer: `${A} gets ${amt(rd, shareA(rd))}, ${B} gets ${amt(rd, shareB(rd))}`,
+    steps: rd.mode === 'deal'
+      ? [
+          `Each round uses ${rd.m} + ${rd.n} = ${groups} ${rd.thing}.`,
+          `Rounds: ${rd.total} ÷ ${groups} = ${size}.`,
+          `${A}: ${rd.m} × ${size} = ${shareA(rd)}. ${B}: ${rd.n} × ${size} = ${shareB(rd)}.`,
+          `Check: ${shareA(rd)} + ${shareB(rd)} = ${rd.total} ✓`,
+        ]
+      : [
+          `Step 1: number of groups = ${rd.m} + ${rd.n} = ${groups}.`,
+          `Step 2: each group = ${amt(rd, rd.total)} ÷ ${groups} = ${amt(rd, size)}.`,
+          `Step 3: ${A} = ${rd.m} × ${amt(rd, size)} = ${amt(rd, shareA(rd))}, ${B} = ${rd.n} × ${amt(rd, size)} = ${amt(rd, shareB(rd))}.`,
+          `Check: ${amt(rd, shareA(rd))} + ${amt(rd, shareB(rd))} = ${amt(rd, rd.total)} ✓`,
+        ],
+  }
+})
+
 function DealRound({ round, onNext }) {
   const [guess, setGuess] = useState('')
   const [locked, setLocked] = useState(false)

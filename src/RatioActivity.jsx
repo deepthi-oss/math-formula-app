@@ -12,6 +12,43 @@ const DIVISORS = [2, 3, 5, 10]
 const TILES = [40, 100, 60, 20]
 const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b))
 
+// one way to reach simplest form with the activity's buttons, biggest divisor first: 60 : 40 → ÷ 10 → 6 : 4 → ÷ 2 → 3 : 2
+function shrinkPath(w, h) {
+  const path = []
+  let [a, b] = [w, h]
+  for (;;) {
+    const d = [...DIVISORS].reverse().find(x => a % x === 0 && b % x === 0)
+    if (!d) return { path, a, b }
+    path.push(`${a} : ${b} → ÷ ${d} → ${a / d} : ${b / d}`)
+    ;[a, b] = [a / d, b / d]
+  }
+}
+
+// Answer key for the Answers tab, built from the same image data.
+export const RATIO_ANSWERS = [
+  {
+    title: 'Step 1: Build the ratio',
+    question: 'Image A is 60 mm wide and 40 mm tall. What is the ratio of width to height?',
+    answer: '60 : 40',
+    steps: ['Width comes first, then height.', '60 and 40 are the terms of the ratio.'],
+  },
+  ...IMAGES.map(img => {
+    const { path, a, b } = shrinkPath(img.w, img.h)
+    return {
+      title: `Step 2: Image ${img.id}`,
+      question: `Write ${img.w} : ${img.h} (image ${img.id}) in its simplest form.`,
+      answer: `${a} : ${b}`,
+      steps: [...path, `HCF of ${img.w} and ${img.h} is ${gcd(img.w, img.h)}, so you can also divide by ${gcd(img.w, img.h)} in one go.`],
+    }
+  }),
+  {
+    title: 'Step 3: Compare',
+    question: 'Which images are proportional to A (3 : 2)?',
+    answer: 'C and D',
+    steps: ['C = 3 : 2 and D = 3 : 2, the same as A ✓', 'B = 2 : 1 and E = 1 : 1, so they are different ✗'],
+  },
+]
+
 function BuildStep({ onDone }) {
   const [slots, setSlots] = useState([])
   const [msg, setMsg] = useState('')

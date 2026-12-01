@@ -19,11 +19,11 @@ import SpinningStatueActivity from './SpinningStatueActivity'
 import IsoscelesChordActivity from './IsoscelesChordActivity'
 import FlagpoleMidpointActivity from './FlagpoleMidpointActivity'
 import RightAngleDetectiveActivity from './RightAngleDetectiveActivity'
-import TigerStretchActivity from './TigerStretchActivity'
-import RatioActivity from './RatioActivity'
-import { PracticeQuiz, HomeworkSheet, TopicWithPractice } from './PracticeProblems'
+import TigerStretchActivity, { TIGER_ANSWERS } from './TigerStretchActivity'
+import RatioActivity, { RATIO_ANSWERS } from './RatioActivity'
+import { PracticeQuiz, HomeworkSheet, TopicWithPractice, ActivityAnswers } from './PracticeProblems'
 import { makeRatioQuestion, makeRatioHomework } from './ratioQuestions'
-import SharingActivity from './SharingActivity'
+import SharingActivity, { SHARING_ANSWERS } from './SharingActivity'
 import { makeSharingQuestion, makeSharingHomework } from './sharingQuestions'
 
 const sectors = [
@@ -163,11 +163,15 @@ export default function FormulaExplorer() {
     <div className="formula-topic-section">
       <h3 className="formula-topic-heading">⚖️ Proportional Reasoning - 1</h3>
       <ActivityConceptGroup title="Spot the Same Shape" icon="🐯">
-        <TigerStretchActivity />
+        <TopicWithPractice tabs={[
+          { label: 'Activity', icon: '🐯', content: <TigerStretchActivity /> },
+          { label: 'Answers', icon: '✅', content: <ActivityAnswers items={TIGER_ANSWERS} /> },
+        ]} />
       </ActivityConceptGroup>
       <ActivityConceptGroup title="Ratios" icon="➗">
         <TopicWithPractice tabs={[
           { label: 'Activity', icon: '🔍', content: <RatioActivity /> },
+          { label: 'Answers', icon: '✅', content: <ActivityAnswers items={RATIO_ANSWERS} /> },
           { label: 'Knowledge', icon: '📘', content: <PracticeQuiz makeQuestion={n => makeRatioQuestion('knowledge', n)} intro="Remember the words and the basic idea of ratios. First 5: one-word answers, then word problems. New questions every time!" /> },
           { label: 'Understanding', icon: '💡', content: <PracticeQuiz makeQuestion={n => makeRatioQuestion('understanding', n)} intro="Use the idea: compare ratios, find missing terms, and spot mistakes. First 5: one-word answers, then word problems." /> },
           { label: 'Application', icon: '🛠️', content: <PracticeQuiz makeQuestion={n => makeRatioQuestion('application', n)} intro="Use ratios to solve problems. First 5: quick one-number answers, then real-life word problems." /> },
@@ -177,6 +181,7 @@ export default function FormulaExplorer() {
       <ActivityConceptGroup title="Sharing, but Not Equally" icon="🤝">
         <TopicWithPractice tabs={[
           { label: 'Activity', icon: '🤝', content: <SharingActivity /> },
+          { label: 'Answers', icon: '✅', content: <ActivityAnswers items={SHARING_ANSWERS} /> },
           { label: 'Knowledge', icon: '📘', content: <PracticeQuiz makeQuestion={n => makeSharingQuestion('knowledge', n)} intro="Remember the steps for sharing in a ratio. First 5: one-word answers, then word problems. New questions every time!" /> },
           { label: 'Understanding', icon: '💡', content: <PracticeQuiz makeQuestion={n => makeSharingQuestion('understanding', n)} intro="Find group sizes and shares, and spot wrong ways of sharing. First 5: one-word answers, then word problems." /> },
           { label: 'Application', icon: '🛠️', content: <PracticeQuiz makeQuestion={n => makeSharingQuestion('application', n)} intro="Share money, ribbons, prizes and profits. First 5: quick one-number answers, then real-life word problems." /> },
