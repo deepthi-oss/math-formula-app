@@ -991,6 +991,10 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: #F0F4FF; colo
 .pp-explain-head { font-size: 14px; font-weight: 800; color: #1a1a2e; }
 .pp-working { font-size: 13px; color: #374151; line-height: 1.6; }
 .pp-next-btn { padding: 9px 20px; border-radius: 10px; border: none; background: linear-gradient(135deg, #10B981, #059669); color: #fff; font-weight: 800; cursor: pointer; font-size: 12.5px; }
+.pp-hw-settings { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; font-size: 13px; font-weight: 700; color: #374151; }
+.pp-hw-settings label { display: flex; align-items: center; gap: 8px; }
+.pp-hw-num { width: 70px; padding: 7px 8px; border: 2px solid #E8EDFF; border-radius: 10px; font-size: 14px; font-weight: 700; text-align: center; }
+.pp-hw-num:focus { outline: none; border-color: #6366F1; }
 .pp-hw-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .pp-hw-btn { padding: 10px 16px; border-radius: 10px; border: 2px solid #E8EDFF; background: #fff; color: #6366F1; font-weight: 700; cursor: pointer; font-size: 13px; }
 .pp-hw-sheet { width: 100%; max-width: 620px; background: #fff; border: 2px solid #E8EDFF; border-radius: 14px; padding: 18px 20px; box-sizing: border-box; }

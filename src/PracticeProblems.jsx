@@ -176,60 +176,118 @@ export function ActivityAnswers({ items }) {
   )
 }
 
-// A printable sheet of mixed questions with a hidden answer key. `makeSheet()` returns a fresh list.
+// Per-topic homework settings (how many questions, first question number), kept in this browser only.
+const loadSettings = key => {
+  try { return JSON.parse(localStorage.getItem(key)) || {} } catch { return {} }
+}
+const saveSettings = (key, value) => {
+  try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* private window etc. — settings just aren't remembered */ }
+}
+const clampInt = (v, lo, hi, fallback) => {
+  const n = parseInt(v, 10)
+  return Number.isNaN(n) ? fallback : Math.min(hi, Math.max(lo, n))
+}
+
+const MORE_BATCH = 6
+
+// A printable sheet of mixed questions with a hidden answer key.
+// `makeSheet(count, avoidTexts)` returns `count` fresh questions (one-word first, then word problems).
+// The teacher picks how many questions and the first question number; "Add More" appends a batch
+// numbered on from the last question, so numbers already given to students never change.
 export function HomeworkSheet({ makeSheet, title }) {
-  const [sheet, setSheet] = useState(() => makeSheet())
-  const [revealed, setRevealed] = useState([]) // indices whose answer is showing
+  const storeKey = `hw-settings:${title}`
+  const saved = loadSettings(storeKey)
+  const [countIn, setCountIn] = useState(String(saved.count || 12))
+  const [startIn, setStartIn] = useState(String(saved.start || 1))
+  const [batches, setBatches] = useState(() => [makeSheet(clampInt(saved.count, 2, 60, 12))])
+  const [revealed, setRevealed] = useState([]) // global indices whose answer is showing
 
-  const allShown = revealed.length === sheet.length
-  const fresh = () => { setSheet(makeSheet()); setRevealed([]) }
+  const count = clampInt(countIn, 2, 60, 12)
+  const start = clampInt(startIn, 1, 999, 1)
+  const all = batches.flat()
+  const allShown = all.length > 0 && revealed.length === all.length
+
+  const remember = (c, s) => saveSettings(storeKey, { count: c, start: s })
+  const fresh = () => {
+    setCountIn(String(count)); setStartIn(String(start))
+    remember(count, start)
+    setBatches(b => [makeSheet(count, new Set(b.flat().map(q => q.text)))])
+    setRevealed([])
+  }
+  const addMore = () => setBatches(b => [...b, makeSheet(MORE_BATCH, new Set(b.flat().map(q => q.text)))])
   const toggleOne = i => setRevealed(r => (r.includes(i) ? r.filter(x => x !== i) : [...r, i]))
-  const toggleAll = () => setRevealed(allShown ? [] : sheet.map((_, i) => i))
+  const toggleAll = () => setRevealed(allShown ? [] : all.map((_, i) => i))
 
+  const renderItem = (q, i, showKind) => {
+    const shown = revealed.includes(i)
+    return (
+      <li key={i} className="pp-hw-item" value={start + i}>
+        <div className="pp-hw-item-top">
+          <span className="pp-hw-level">{LEVEL_LABEL[q.level]}{showKind ? ` · ${q.kind === 'quick' ? 'One-word' : 'Word problem'}` : ''}</span>
+          <button className={`pp-hw-reveal ${shown ? 'pp-hw-reveal-on' : ''}`} onClick={() => toggleOne(i)}>
+            {shown ? '🙈 Hide Answer' : '👁 Show Answer'}
+          </button>
+        </div>
+        <p className="pp-hw-q">{q.text}</p>
+        {q.type === 'mcq' && (
+          <div className="pp-hw-opts">
+            {q.options.map((opt, j) => <span key={j}>({'abcd'[j]}) {opt}</span>)}
+          </div>
+        )}
+        {q.type !== 'mcq' && !shown && <p className="pp-hw-blank">Answer: ____________</p>}
+        {shown && (
+          <p className="pp-hw-key">
+            <strong>Answer: <Answer q={q} /></strong> — {q.working}
+          </p>
+        )}
+      </li>
+    )
+  }
+
+  const first = batches[0]
+  let offset = first.length
   return (
     <div className="pp-activity">
+      <div className="pp-hw-settings">
+        <label>
+          How many questions?
+          <input className="pp-hw-num" type="number" min="2" max="60" value={countIn} onChange={e => setCountIn(e.target.value)} />
+        </label>
+        <label>
+          Start numbering at Q
+          <input className="pp-hw-num" type="number" min="1" max="999" value={startIn}
+            onChange={e => { setStartIn(e.target.value); remember(count, clampInt(e.target.value, 1, 999, 1)) }} />
+        </label>
+      </div>
       <div className="pp-hw-actions">
         <button className="pp-check-btn" onClick={fresh}>🔄 New Homework Sheet</button>
+        <button className="pp-hw-btn" onClick={addMore}>➕ Add {MORE_BATCH} More Questions</button>
         <button className="pp-hw-btn" onClick={toggleAll}>{allShown ? 'Hide' : 'Show'} All Answers</button>
         <button className="pp-hw-btn" onClick={() => window.print()}>🖨️ Print</button>
       </div>
 
       <div className="pp-hw-sheet">
         <h4 className="pp-hw-title">{title}</h4>
-        <p className="pp-hw-sub">Name: ____________________ &nbsp;&nbsp; Date: ____________</p>
+        <p className="pp-hw-sub">
+          Name: ____________________ &nbsp;&nbsp; Date: ____________ &nbsp;&nbsp; Questions {start} to {start + all.length - 1}
+        </p>
         {[['quick', 'Section A: One-word answers'], ['word', 'Section B: Word problems']].map(([kind, heading]) => {
-          const items = sheet.map((q, i) => ({ q, i })).filter(x => x.q.kind === kind)
+          const items = first.map((q, i) => ({ q, i })).filter(x => x.q.kind === kind)
           if (items.length === 0) return null
           return (
             <div key={kind}>
               <h5 className="pp-hw-section">{heading}</h5>
-              <ol className="pp-hw-list" start={items[0].i + 1}>
-                {items.map(({ q, i }) => {
-                  const shown = revealed.includes(i)
-                  return (
-                    <li key={i} className="pp-hw-item">
-                      <div className="pp-hw-item-top">
-                        <span className="pp-hw-level">{LEVEL_LABEL[q.level]}</span>
-                        <button className={`pp-hw-reveal ${shown ? 'pp-hw-reveal-on' : ''}`} onClick={() => toggleOne(i)}>
-                          {shown ? '🙈 Hide Answer' : '👁 Show Answer'}
-                        </button>
-                      </div>
-                      <p className="pp-hw-q">{q.text}</p>
-                      {q.type === 'mcq' && (
-                        <div className="pp-hw-opts">
-                          {q.options.map((opt, j) => <span key={j}>({'abcd'[j]}) {opt}</span>)}
-                        </div>
-                      )}
-                      {q.type !== 'mcq' && !shown && <p className="pp-hw-blank">Answer: ____________</p>}
-                      {shown && (
-                        <p className="pp-hw-key">
-                          <strong>Answer: <Answer q={q} /></strong> — {q.working}
-                        </p>
-                      )}
-                    </li>
-                  )
-                })}
-              </ol>
+              <ol className="pp-hw-list">{items.map(({ q, i }) => renderItem(q, i, false))}</ol>
+            </div>
+          )
+        })}
+        {batches.slice(1).map((batch, b) => {
+          const from = offset
+          offset += batch.length
+          return (
+            <div key={`more-${b}`}>
+              <h5 className="pp-hw-section">More questions (Q{start + from} to Q{start + from + batch.length - 1})</h5>
+              <ol className="pp-hw-list">{batch.map((q, j) => renderItem(q, from + j, true))}</ol>
             </div>
           )
         })}

@@ -350,4 +350,4 @@ export const RATIO_SETS = {
 }
 
 export const makeRatioQuestion = (level, n) => makeQuestionFrom(RATIO_SETS, level, n)
-export const makeRatioHomework = () => makeHomeworkFrom(RATIO_SETS)
+export const makeRatioHomework = (count, avoid) => makeHomeworkFrom(RATIO_SETS, count, avoid)

@@ -57,12 +57,33 @@ export function makeQuestionFrom(sets, level, n = 1) {
   return { ...pick(sets[level][kind])(), kind }
 }
 
-// 12-question homework: Section A = 2 one-word per level, Section B = 2 word problems per level.
-export function makeHomeworkFrom(sets) {
-  const take = (level, kind, n) =>
-    shuffle(sets[level][kind]).slice(0, n).map(g => ({ ...g(), level, kind }))
-  return [
-    ...take('knowledge', 'quick', 2), ...take('understanding', 'quick', 2), ...take('application', 'quick', 2),
-    ...take('knowledge', 'word', 2), ...take('understanding', 'word', 2), ...take('application', 'word', 2),
-  ]
+const LEVELS = ['knowledge', 'understanding', 'application']
+
+// Homework of any size: half one-word (rounded up), half word problems, each half shared out
+// Knowledge → Understanding → Application in turn. Question types are cycled so they vary,
+// and no question text repeats on the sheet (`avoid` holds texts already on it).
+// Returned in sheet order: all one-word questions, then all word problems, each grouped by level.
+export function makeHomeworkFrom(sets, count = 12, avoid = new Set()) {
+  const seen = new Set(avoid)
+  const queues = {}
+  const nextGen = (level, kind) => {
+    const key = `${level}.${kind}`
+    if (!queues[key] || queues[key].length === 0) queues[key] = shuffle(sets[level][kind])
+    return queues[key].pop()
+  }
+  const one = (level, kind) => {
+    let q
+    for (let tries = 0; tries < 20; tries++) {
+      q = nextGen(level, kind)()
+      if (!seen.has(q.text)) break
+    }
+    seen.add(q.text)
+    return { ...q, level, kind }
+  }
+  const half = (kind, n) => {
+    const perLevel = LEVELS.map((_, i) => Math.floor(n / 3) + (i < n % 3 ? 1 : 0))
+    return LEVELS.flatMap((level, i) => Array.from({ length: perLevel[i] }, () => one(level, kind)))
+  }
+  const quick = Math.ceil(count / 2)
+  return [...half('quick', quick), ...half('word', count - quick)]
 }

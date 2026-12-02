@@ -287,4 +287,4 @@ export const SHARING_SETS = {
 }
 
 export const makeSharingQuestion = (level, n) => makeQuestionFrom(SHARING_SETS, level, n)
-export const makeSharingHomework = () => makeHomeworkFrom(SHARING_SETS)
+export const makeSharingHomework = (count, avoid) => makeHomeworkFrom(SHARING_SETS, count, avoid)
