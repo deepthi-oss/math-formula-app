@@ -46,8 +46,8 @@ const PARTS = [
   },
   {
     id: 'circumference',
-    label: 'Circumference',
-    def: 'The total distance around the circle.',
+    label: 'Circumference / Perimeter',
+    def: 'The total distance around the circle. For a circle, the perimeter is called the circumference.',
   },
   {
     id: 'sector',

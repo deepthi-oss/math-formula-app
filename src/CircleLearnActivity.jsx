@@ -61,9 +61,9 @@ const STEPS = [
   },
   {
     id: 'circumference',
-    title: 'Circumference',
+    title: 'Circumference / Perimeter',
     instruction: 'Click all 4 marker rings to trace the whole way around the circle.',
-    insight: '✓ You went all the way around — that total distance is the circumference!',
+    insight: '✓ You went all the way around — that total distance is the circumference (the perimeter of the circle)!',
   },
   {
     id: 'sector',
